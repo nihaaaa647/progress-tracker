@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #d2d1d1;
+            color: rgb(46, 44, 44);
+            padding: 20px;
+            text-align: center;
+            margin: 0;
+        }
+        h3 { margin-top: 10px; }
+        input {
+            width: 80%;
+            padding: 10px;
+            border: none;
+            border-radius: 0;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        button {
+            font-family: 'Courier New', Courier, monospace;
+            padding: 10px 20px;
+            background-color: #d2d1d1;
+            color: rgb(0, 0, 0);
+            border: none;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background-color: #6b97b8; }
+    </style>
+</head>
+<body>
+    <h3>What was your progress in the last 15 minutes?</h3>
+    <input type="text" id="activityInput" placeholder="" autofocus>
+    <br>
+    <button id="submitBtn">Save Log</button>
+
+    <script>
+        // Frontend logic
+        const { ipcRenderer } = require('electron');
+
+        const submitBtn = document.getElementById('submitBtn');
+        const inputField = document.getElementById('activityInput');
+
+        function sendData() {
+            const val = inputField.value;
+            // Send the text to main.js
+            ipcRenderer.send('save-activity', val);
+        }
+
+        submitBtn.addEventListener('click', sendData);
+
+        //'Enter' key to submit
+        inputField.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendData();
+        });
+    </script>
+</body>
+</html>
