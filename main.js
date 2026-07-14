@@ -16,11 +16,11 @@ function triggerPopup() {
     if (popupWindow) return;
 
     popupWindow = new BrowserWindow({
-        width: 450,
-        height: 220,
+        width: 600,
+        height: 500,
         frame: false,          
         alwaysOnTop: true,     
-        resizable: false,
+        resizable: true,
         center: true,          
         webPreferences: {
             nodeIntegration: true,     
@@ -35,9 +35,9 @@ function triggerPopup() {
     });
 }
 
-// 2. Listen for the visual page sending the logged text
+// listening
 ipcMain.on('save-activity', (event, answer) => {
-    const cleanAnswer = answer && answer.trim() !== "" ? answer.trim() : "No response recorded";
+    const cleanAnswer = answer && answer.trim() !== "" ? answer.trim() : "N/A";
     
     const date = new Date();
     const filename = `./logs/${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}.txt`;
@@ -45,22 +45,46 @@ ipcMain.on('save-activity', (event, answer) => {
 
     fs.appendFileSync(filename, logLine);
     
-    // Close the popup window dynamically once saved
     if (popupWindow) {
         popupWindow.close();
     }
 });
+ipcMain.on("window-close", () => {
 
-// 3. Electron App Lifecycle
+    popupWindow.close();
+    const answer= "N/A"
+    const filename = `./logs/${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}.txt`;
+    const log=`${getcurrentdate()}: ${answer}\n`;
+    fs.appendFileSync(filename, log);
+});
+
+ipcMain.on("window-minimize", () => {
+
+    popupWindow.minimize();
+
+});
+
+ipcMain.on("window-maximize", () => {
+
+    if(popupWindow.isMaximized()){
+
+        popupWindow.unmaximize();
+
+    }else{
+
+        popupWindow.maximize();
+
+    }
+
+});
+
+// lifecycle
 app.whenReady().then(() => {
-    // Trigger popup immediately on launch
     triggerPopup();
-
-    // Start our 15-minute intervals (change to 5000 for quick testing!)
     setInterval(triggerPopup, 15 * 60 * 1000);
 });
 
-// Prevent the background app from closing if window is shut down
+// electron apps quit when all windows are closed- to prevent that we do this
 app.on('window-all-closed', (e) => {
     e.preventDefault(); 
 });

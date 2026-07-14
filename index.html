@@ -1,62 +1,239 @@
 <!DOCTYPE html>
 <html>
-<head>
-    <style>
-        body {
-            font-family: 'Courier New', Courier, monospace;
-            background-color: #d2d1d1;
-            color: rgb(46, 44, 44);
-            padding: 20px;
-            text-align: center;
-            margin: 0;
-        }
-        h3 { margin-top: 10px; }
-        input {
-            width: 80%;
-            padding: 10px;
-            border: none;
-            border-radius: 0;
-            margin-bottom: 15px;
-            font-size: 16px;
-        }
-        button {
-            font-family: 'Courier New', Courier, monospace;
-            padding: 10px 20px;
-            background-color: #d2d1d1;
-            color: rgb(0, 0, 0);
-            border: none;
-            border-radius: 0;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        button:hover { background-color: #6b97b8; }
-    </style>
-</head>
-<body>
-    <h3>What was your progress in the last 15 minutes?</h3>
-    <input type="text" id="activityInput" placeholder="" autofocus>
-    <br>
-    <button id="submitBtn">Save Log</button>
+    <head>
+        <title>Tracker</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+        <style>
+            *{
+                margin:0;
+                padding:0;
+                box-sizing:border-box;
+            }
+            :root{
+                --bg: #fff7fa;
+                --window: #fffdfd;
+                --title: #f7a9bf;
+                --border: #8f5a64;
+                --shadow: #d6879f;
+                --text: #6b4d57;
+                --button: #ffdce8;
+                }
+            body{
+                font-family: "Pixelify Sans", sans-serif;
+                background:#ffeef5;
+                display:flex;
+                justify-content:center;
+                align-items:center;
+                height:100vh;
+            }
+            .window{
+                width:550px;
+                background:#fffdfd;
+                border:3px solid #865766;
+                border-radius:15px;
+                overflow:hidden;
+                box-shadow: 10px 10px 0px #c9859a;
+                animation:popup .25s ease;
+                -webkit-app-region: drag;
+            }
+            .titlebar{
 
-    <script>
-        // Frontend logic
-        const { ipcRenderer } = require('electron');
+                background:#f6a9c0;
+                height:40px;
+                display:flex;
+                align-items:center;
+                padding:0 15px;
+                -webkit-app-region: drag;
 
-        const submitBtn = document.getElementById('submitBtn');
-        const inputField = document.getElementById('activityInput');
+            }
+            .dots{
+                display:flex;
+                gap:8px;
+            }
+            .dot{
 
-        function sendData() {
-            const val = inputField.value;
-            // Send the text to main.js
-            ipcRenderer.send('save-activity', val);
-        }
+                width:12px;
+                height:12px;
+                background:#fff4f7;
+                border-radius:50%;
+                -webkit-app-region: no-drag;
 
-        submitBtn.addEventListener('click', sendData);
+            }
+            .close{
+                background-color: red;
+            }
+            .minimize{
+                background-color: yellow;
+            }
+            .maximize{
+                background-color: green;
+            }
+            .dot:hover{
+                filter:brightness(.9);
+            }
+            .title{
 
-        //'Enter' key to submit
-        inputField.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') sendData();
-        });
-    </script>
-</body>
+                margin-left:15px;
+                color:#663b4a;
+                font-size:20px;
+                font-weight:bold;
+                
+
+            }
+            .content{
+                padding:30px;
+                font-size:20px;
+                -webkit-app-region: no-drag;
+            }
+            h2{
+
+                color:#734654;
+                margin-bottom:12px;
+                font-size:28px;
+
+            }
+            .subtitle{
+
+                color:#8b6672;
+                padding-left: 35px;
+                font-size:18px;
+                margin-bottom:25px;
+
+            }
+            input{
+
+                width:80%;
+                align-items: center;
+                margin:auto;
+                margin-left: 35px;
+                padding:15px;
+                border:2px solid #d996ab;
+                border-radius:10px;
+                font-size:18px;
+                font-family:"Pixelify Sans", sans-serif;
+                color:#734654;
+                background:#fff;
+                outline:none;
+                transition:.2s;
+                -webkit-app-region: no-drag;
+
+            }
+            input:focus{
+
+                border-color:#f6a9c0;
+                box-shadow:0 0 12px #ffd6e4;
+
+            }
+            .buttonRow{
+
+                margin-top:25px;
+
+                display:flex;
+
+                justify-content:flex-end;
+
+            }
+            button{
+
+                background:#ffdce8;
+                color:#734654;
+                border:2px solid #8d5c6b;
+                margin: auto;
+                border-radius:10px;
+                transition: transform 0.1s ease, background-color 0.2s ease;
+                padding:12px 28px;
+                cursor:pointer;
+                font-family:"Pixelify Sans", sans-serif;
+                font-size:17px;
+                transition:.15s;
+                -webkit-app-region: no-drag;
+
+            }
+
+            button:hover{
+
+                transform:translateY(-2px); /*lift up effect*/
+                background:#ffeaf1;
+
+            }
+            button:active{
+                transform:translateY(1px); /*goes down when clicked*/
+            }
+            .footer{
+                margin-top:25px;
+                margin-bottom: 25px;
+                text-align:center;
+                color:#b47c90;
+                font-size:16px;
+            }
+
+            @keyframes popup {
+                from{
+                    opacity: 0;
+                    transform:scale(0.85);
+                }
+                to{
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                
+            }
+
+        </style>
+        <body>
+            <div class="window">
+                <div class="titlebar">
+                    <div class="dots">
+                        <div class="dot close" id="closeBtn"></div>
+                        <div class="dot minimize" id="minBtn"></div>
+                        <div class="dot maximize" id="maxBtn"></div>
+                    </div>
+                    <div class="title">
+                        Tiny Progress Log 🤍
+                    </div>
+                </div>
+                <div class="content">
+                    15 minute check in!
+                </div>
+                <p class="subtitle">
+                    What's your progress?
+                </p>
+                <input type="text" id="activityInput" name="progress" placeholder="Type here" autofocus>
+                <div class="buttonRow">
+                    <button id="submitBtn">
+                        Save progress🌸
+                    </button>
+                </div>
+                <div class="footer">
+                    Future you says thanks! ♡
+                </div>
+                </div>
+            </div>
+            <script>
+                const { ipcRenderer }=require("electron");
+                const button= document.getElementById("submitBtn");
+                const input=document.getElementById("activityInput");
+                document.getElementById("closeBtn").onclick=()=>{
+                    ipcRenderer.send("window-close");
+                };
+                document.getElementById("minBtn").onclick=()=>{
+                    ipcRenderer.send("window-minimize");
+                };
+                document.getElementById("maxBtn").onclick=()=>{
+                    ipcRenderer.send("window-maximize");
+                };
+                function save(){
+                    ipcRenderer.send("save-activity", input.value);
+                }
+                button.addEventListener("click", save);
+                input.addEventListener("keypress",(e)=>{
+                    if(e.key==="Enter")
+                        save();
+                });
+            </script>
+        </body>
+    </head>
 </html>
+
